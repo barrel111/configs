@@ -1,49 +1,48 @@
 local ls = require("luasnip")
 local s = ls.snippet
 local d = ls.dynamic_node
+local f = ls.function_node
 
 local fmta = require("luasnip.extras.fmt").fmta
 
 local utils = require("barrel.plugins.luasnip.tex.utils")
 
+local function formatting(command, prefix, suffix)
+  return fmta("<><><>", {
+    f(function() return utils.is_quarto() and prefix or ("\\" .. command .. "{") end),
+    d(1, utils.get_visual),
+    f(function() return utils.is_quarto() and suffix or "}" end),
+  })
+end
+
 return {
   s(
     { trig = ";tt", snippetType = "autosnippet", dscr = "Expands ';tt' into '\\texttt{}'" },
-    fmta("\\texttt{<>}", {
-      d(1, utils.get_visual),
-    }),
+    formatting("texttt", "`", "`"),
     { condition = utils.in_textzone }
   ),
 
   s(
     { trig = ";tb", snippetType = "autosnippet", dscr = "Expands ';tb' into '\\textbf{}'" },
-    fmta("\\textbf{<>}", {
-      d(1, utils.get_visual),
-    }),
+    formatting("textbf", "**", "**"),
     { condition = utils.in_textzone }
   ),
 
   s(
     { trig = ";tii", snippetType = "autosnippet", dscr = "Expands ';tii' into '\\textit{}'" },
-    fmta("\\textit{<>}", {
-      d(1, utils.get_visual),
-    }),
+    formatting("textit", "*", "*"),
     { condition = utils.in_textzone }
   ),
 
   s(
     { trig = ";emp", snippetType = "autosnippet", dscr = "Expands ';emp' into '\\emph{}'" },
-    fmta("\\emph{<>}", {
-      d(1, utils.get_visual),
-    }),
+    formatting("emph", "*", "*"),
     { condition = utils.in_textzone }
   ),
 
   s(
     { trig = ";tsc", snippetType = "autosnippet", dscr = "Expands ';tsc' into '\\textsc{}'" },
-    fmta("\\textsc{<>}", {
-      d(1, utils.get_visual),
-    }),
+    formatting("textsc", "[", "]{.smallcaps}"),
     { condition = utils.in_textzone }
   ),
 

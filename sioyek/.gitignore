@@ -1,0 +1,7 @@
+# ignore everything by default
+*
+
+# only allow
+!.gitignore
+!keys_user.config
+!prefs_user.config

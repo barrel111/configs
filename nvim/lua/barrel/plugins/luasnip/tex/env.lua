@@ -2,6 +2,8 @@ local luasnip = require("luasnip")
 local d = luasnip.dynamic_node
 local i = luasnip.insert_node
 local s = luasnip.snippet
+local f = luasnip.function_node
+local sn = luasnip.snippet_node
 
 local fmta = require("luasnip.extras.fmt").fmta
 local rep = require("luasnip.extras").rep
@@ -18,11 +20,34 @@ local function math_line(line, trigger)
   return line_begin(line, trigger) and utils.in_mathzone()
 end
 
+local function latex_line(line, trigger)
+  return not utils.is_quarto() and text_line(line, trigger)
+end
+
+local function math_block(environment)
+  return d(1, function()
+    local open, close
+    if utils.is_quarto() then
+      open, close = "$$", "$$"
+      if environment == "align*" then
+        open, close = "$$\n\\begin{aligned}", "\\end{aligned}\n$$"
+      end
+    elseif environment then
+      open, close = "\\begin{" .. environment .. "}", "\\end{" .. environment .. "}"
+    else
+      open, close = "\\[", "\\]"
+    end
+    return sn(nil, fmta(open .. "\n    <>\n" .. close, { i(1) }))
+  end)
+end
+
 return {
   s(
     { trig = "mm", snippetType = "autosnippet" },
-    fmta("\\( <> \\)", {
+    fmta("<><><>", {
+      f(function() return utils.is_quarto() and "$" or "\\( " end),
       d(1, utils.get_visual),
+      f(function() return utils.is_quarto() and "$" or " \\)" end),
     }),
     { condition = utils.in_textzone }
   ),
@@ -41,25 +66,18 @@ return {
         rep(1), -- this node repeats insert node i(1)
       }
     ),
-    { condition = text_line }
+    { condition = latex_line }
   ),
 
   s(
     { trig = ";dm", snippetType = "autosnippet", dscr = "Expands ';dm' into \\[...\\] display math" },
-    fmta("\\[\n    <>\n\\]", { i(1) }),
+    { math_block() },
     { condition = text_line }
   ),
 
   s(
     { trig = ";eq", snippetType = "autosnippet", dscr = "Expands ';eq' into an equation environment" },
-    fmta(
-      [[
-      \begin{equation*}
-          <>
-      \end{equation*}
-     ]],
-      { i(1) }
-    ),
+    { math_block("equation*") },
     { condition = text_line }
   ),
 
@@ -104,14 +122,7 @@ return {
 
   s(
     { trig = ";ali", snippetType = "autosnippet", dscr = "Expands ';ali' into an align environment" },
-    fmta(
-      [[
-      \begin{align*}
-          <>
-      \end{align*}
-      ]],
-      { i(1) }
-    ),
+    { math_block("align*") },
     { condition = text_line }
   ),
 }

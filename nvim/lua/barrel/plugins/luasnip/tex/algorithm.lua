@@ -8,7 +8,8 @@ local utils = require("barrel.plugins.luasnip.tex.utils")
 -- The semicolon keeps triggers out of ordinary prose.
 -- Expand only after indentation, outside math/comments/code.
 local function text_line(line_to_cursor, matched_trigger)
-  return line_begin(line_to_cursor, matched_trigger)
+  return not utils.is_quarto()
+      and line_begin(line_to_cursor, matched_trigger)
       and utils.in_text()
       and not utils.in_comment()
       and vim.fn["vimtex#syntax#in"]("tex\\%(Verb\\|Minted\\|Lst\\)Zone") == 0

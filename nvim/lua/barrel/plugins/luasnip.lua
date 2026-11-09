@@ -4,9 +4,11 @@ if not luasnip_status then
 end
 
 -- lazy load local snippets
-require("luasnip.loaders.from_lua").lazy_load({ paths = "~/.config/nvim/lua/barrel/plugins/luasnip/" })
+luasnip.filetype_extend("quarto", { "tex" })
 
--- luasnip.filetype_extend("qmd", { "tex" })
+require("luasnip.loaders.from_lua").lazy_load({
+  paths = vim.fn.stdpath("config") .. "/lua/barrel/plugins/luasnip/",
+})
 
 luasnip.config.set_config({ -- Setting LuaSnip config
 
