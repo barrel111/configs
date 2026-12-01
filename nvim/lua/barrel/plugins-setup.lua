@@ -89,7 +89,7 @@ require("lazy").setup({
         local texmf = vim.fn.expand("~/Library/texmf")
         local databases = vim.env.TEXMFDBS or ""
         if vim.fn.filereadable(texmf .. "/ls-R") == 1
-          and not vim.tbl_contains(vim.split(databases, ":", { plain = true }), texmf) then
+            and not vim.tbl_contains(vim.split(databases, ":", { plain = true }), texmf) then
           vim.env.TEXMFDBS = texmf .. ":" .. databases
         end
         launch(args)

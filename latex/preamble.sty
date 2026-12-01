@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{preamble}[2026/10/26 v2.3 Custom mathematical preamble]
+\ProvidesPackage{preamble}[2026/11/18 v2.4 Custom mathematical preamble]
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % options
@@ -184,6 +184,33 @@
 \AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
 \AddToHook{env/example/begin}{\crefalias{theorem}{example}}
 \AddToHook{env/notation/begin}{\crefalias{theorem}{notation}}
+
+% A faint background marks the extent of statements, including across page breaks.
+% Override lemmabackground or definitionbackground after loading preamble to adjust the tints.
+\RequirePackage{mdframed}
+\definecolor{lemmabackground}{RGB}{249,246,241}
+\definecolor{definitionbackground}{RGB}{242,246,250}
+\mdfdefinestyle{preamble statement}{
+  hidealllines=true,
+  linewidth=0pt,
+  roundcorner=0pt,
+  innerleftmargin=7pt,
+  innerrightmargin=7pt,
+  innertopmargin=5pt,
+  innerbottommargin=5pt,
+  skipabove=0.6\baselineskip,
+  skipbelow=0.6\baselineskip,
+  nobreak=false,
+}
+\newcommand{\preamble@shadestatement}[2]{%
+  % Keep a leading list label outside the box and on the same page.
+  \BeforeBeginEnvironment{#1}{\if@inlabel\leavevmode\par\nobreak\fi}%
+  \surroundwithmdframed[style=preamble statement,backgroundcolor=#2]{#1}%
+}
+\preamble@shadestatement{lemma}{lemmabackground}
+\preamble@shadestatement{lemma*}{lemmabackground}
+\preamble@shadestatement{definition}{definitionbackground}
+\preamble@shadestatement{definition*}{definitionbackground}
 
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
